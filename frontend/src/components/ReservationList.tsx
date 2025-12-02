@@ -1,30 +1,9 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { reservationApi } from '../api/reservationApi'
-import type { Reservation } from '../types/reservation'
+import { useReservations } from '../hooks/useReservations'
 import './ReservationList.css'
 
 function ReservationList() {
-  const [reservations, setReservations] = useState<Reservation[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    loadReservations()
-  }, [])
-
-  const loadReservations = async () => {
-    try {
-      setLoading(true)
-      setError(null)
-      const data = await reservationApi.getAll()
-      setReservations(data)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '予約の取得に失敗しました')
-    } finally {
-      setLoading(false)
-    }
-  }
+  const { reservations, loading, error, cancel } = useReservations()
 
   const handleCancel = async (id: string) => {
     if (!confirm('この予約をキャンセルしますか？')) {
@@ -32,8 +11,7 @@ function ReservationList() {
     }
 
     try {
-      await reservationApi.cancel(id)
-      await loadReservations()
+      await cancel(id)
     } catch (err) {
       alert(err instanceof Error ? err.message : 'キャンセルに失敗しました')
     }

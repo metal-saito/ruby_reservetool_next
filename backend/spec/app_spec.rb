@@ -4,9 +4,10 @@ require_relative "spec_helper"
 
 RSpec.describe ReservationAPI do
   before do
-    # テスト前にリセット
-    described_class.class_variable_set(:@@reservations, [])
-    described_class.class_variable_set(:@@id_counter, 1)
+    # 各テストケースごとにクリーンなリポジトリとサービスを注入する
+    repo = ReservationTool::InMemoryReservationRepository.new
+    described_class.set :reservation_repository, repo
+    described_class.set :reservation_service, ReservationTool::ReservationService.new(repository: repo)
   end
 
   describe "GET /api/v1/reservations" do
